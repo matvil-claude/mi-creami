@@ -1,4 +1,5 @@
-import { catalog, catalogDate } from './catalog.js';
+import { catalogDate } from './catalog.js';
+import { metricCatalog as catalog } from './ninja-metric.js';
 import { cookbook, ingredientOptions, pantryMatches } from './cookbook.js';
 import {
   CATEGORIES, PROGRAMS, UNITS, MAX_FILL, FREEZE_TIME, searchMatches,
@@ -9,6 +10,7 @@ import { guide, OFFICIAL_CATALOG, TERMS, APPLE_INSTALL } from './guide.js';
 
 const main = document.querySelector('#main');
 const notice = document.querySelector('#notice');
+const completeCatalog = [...cookbook, ...catalog.filter(recipe => recipe.metricOfficial)];
 const byId = new Map([...cookbook, ...catalog].map(recipe => [recipe.id, recipe]));
 const filterState = { explorar: { query: '', category: '', collection: 'complete' }, recetario: { query: '', category: '', group: 'all' } };
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('mi-creami') : null;
@@ -94,12 +96,12 @@ function favorite(recipe) {
 function card(recipe) {
   const official = byId.has(recipe.id);
   return `<article class="card">
-    <div class="card-visual ${recipe.photo ? 'with-photo' : ''}" data-kind="${recipe.category}">
+    <div class="card-visual ${recipe.photo ? 'with-photo' : recipe.steps ? '' : 'catalog-reference'}" data-kind="${recipe.category}">
       ${recipe.photo ? `<a href="#receta/${recipe.id}" tabindex="-1" aria-hidden="true"><img src="./assets/${recipe.photo[0]}" alt="" loading="lazy"></a>` : ''}
       ${favorite(recipe)}</div>
     <div class="card-body"><span class="type">${CATEGORIES[recipe.category]}</span>
       <h3><a href="#receta/${recipe.id}">${escape(recipe.name)}</a></h3>
-      <small class="muted">${recipe.steps && official ? (recipe.review ? escape(recipe.review) : 'Ficha completa · g y ml') : official ? 'Ninja Test Kitchen' : 'Receta propia'}</small>
+      <small class="muted">${recipe.steps && official ? (recipe.review ? escape(recipe.review) : 'Ficha completa · g y ml') : official ? 'Referencia en Ninja' : 'Receta propia'}</small>
     </div></article>`;
 }
 
@@ -119,8 +121,9 @@ function listPage(personal) {
         `<h2>Explorar recetas</h2>
           <div class="actions collection">
             <button type="button" class="button secondary" data-collection="complete" aria-pressed="${state.collection === 'complete'}">Recetas completas</button>
-            <button type="button" class="button secondary" data-collection="index" aria-pressed="${state.collection === 'index'}">Índice oficial de Ninja</button>
-          </div>`}
+            <button type="button" class="button secondary" data-collection="ninja" aria-pressed="${state.collection === 'ninja'}">Ninja completas</button>
+            <button type="button" class="button secondary" data-collection="index" aria-pressed="${state.collection === 'index'}">Referencias</button>
+          </div><p id="collection-summary" class="muted subtle"></p>`}
     </div>
     <div class="toolbar">
       <label>Buscar<input id="search" type="search" value="${escape(state.query)}" placeholder="Vainilla, yogur, sorbete…" autocomplete="off"></label>
@@ -147,7 +150,17 @@ function renderResults() {
     if (state.group === 'rated') return rated;
     return own || saved || rated;
   };
-  const filtered = (personal ? [...data.recipes, ...cookbook, ...catalog].filter(keep) : state.collection === 'complete' ? cookbook : catalog)
+  const selectedCatalog = state.collection === 'complete' ? completeCatalog :
+    catalog.filter(recipe => !!recipe.metricOfficial === (state.collection === 'ninja'));
+  if (!personal) {
+    const summary = document.querySelector('#collection-summary');
+    summary.textContent = {
+      complete: 'Para cocinar. Ingredientes, cantidades y paso a paso.',
+      ninja: 'Recetas de Ninja Test Kitchen preparadas en gramos y mililitros.',
+      index: 'Las referencias abren la ficha original en Ninja.'
+    }[state.collection];
+  }
+  const filtered = (personal ? [...data.recipes, ...cookbook, ...catalog].filter(keep) : selectedCatalog)
     .filter(recipe => (!state.category || recipe.category === state.category) && searchMatches(recipe, state.query));
   results.innerHTML = filtered.length ? filtered.map(card).join('') :
     `<p class="muted">${personal && !state.query && !state.category && state.group === 'all'
@@ -183,7 +196,7 @@ function photoFigure(recipe) {
 }
 
 function completeDetail(recipe) {
-  return `<a class="decoration" href="#explorar">← Explorar</a>
+  return `<a class="decoration" href="#explorar${recipe.metricOfficial ? '/ninja' : ''}">← ${recipe.metricOfficial ? 'Ninja completas' : 'Explorar'}</a>
     <div class="page-head"><p class="kicker">${CATEGORIES[recipe.category]}</p><h1>${escape(recipe.name)}</h1>
       <p>${recipe.review ? escape(recipe.review) : escape(recipe.sourceLabel)}${recipe.freezeRequired ? ' · Congelación de 24 horas' : ' · Preparación directa'}</p>
       <div class="actions">${favorite(recipe)}<a class="button secondary" href="#editar/${recipe.id}">Guardar mi versión</a></div>
@@ -208,11 +221,11 @@ function renderShopping(recipe) {
   if (!box || !recipe) return;
   const scale = Number(document.querySelector('#cook-count').value);
   box.innerHTML = `<ul class="shopping-list">${recipe.ingredients.map(item => `<li>
-    <label><input type="checkbox"><span>${escape(item.name)}</span><strong>${item.estimated ? '≈ ' : ''}${fmt(item.amount * scale)} ${UNITS[item.unit][0]}</strong></label>
+    <label><input type="checkbox"><span>${escape(item.name)}${item.stage === 'extras' ? ' · Extras' : ''}</span><strong>${item.estimated ? '≈ ' : ''}${fmt(item.amount * scale)} ${UNITS[item.unit][0]}</strong></label>
     </li>`).join('')}</ul>`;
 }
 
-const pantryRecipes = () => [...cookbook, ...data.recipes];
+const pantryRecipes = () => [...completeCatalog, ...data.recipes];
 
 function pantryPage() {
   return `${header('Qué puedo hacer', 'Elige lo que tienes en casa y mira qué te falta para cada receta.')}
@@ -323,7 +336,7 @@ function detail(recipe) {
     ${!official ? `${recipe.steps ? `<section class="panel"><h2>Preparación y notas</h2><p class="steps">${escape(recipe.steps)}</p></section>` : ''}
       ${batchPanel(recipe)}` : ''}
     <div class="actions"><button class="button secondary" data-freeze="${recipe.id}">Congelar 24 horas</button>
-      ${official ? '<a href="#preparar">Convertir unidades</a>' : ''}</div>
+      ${official ? '<a href="#preparar">Temporizador y conversor</a>' : ''}</div>
     ${ratingForm(recipe)}
     ${official ? '' : `<button class="button danger" id="delete-recipe">Eliminar receta</button>`}`;
 }
@@ -363,9 +376,10 @@ function editor(key) {
 }
 
 function prepare() {
-  return `${header('Preparar', 'Congela a tiempo y convierte las medidas.') }
-    <section class="panel tint">
-      <h2>Congelador</h2>
+  return `${header('Congelar', 'Pon en marcha la cuenta de 24 horas cuando metas una tarrina en el congelador.')}
+    <section class="panel tint prepare-timer">
+      <h2>Temporizador de congelación</h2>
+      <p class="prepare-intro">Escribe el sabor o el nombre de la tarrina y pulsa «Iniciar». Verás a qué hora se cumplen las 24 horas. También puedes iniciar este temporizador desde una receta.</p>
       <form class="actions" id="new-timer">
         <label>Nombre de la tarrina<input name="label" maxlength="120" placeholder="Tarrina 1 (opcional)"></label>
         <button class="button">Iniciar 24 horas</button>
@@ -373,8 +387,9 @@ function prepare() {
       <p class="muted subtle">La cuenta sigue al cerrar la app. Para un aviso con la app cerrada, importa el recordatorio en Calendario y comprueba que tiene aviso.</p>
       <div id="timers"></div>
     </section>
-    <section class="panel">
-      <h2>Medidas de Estados Unidos</h2>
+    <details class="panel prepare-converter">
+      <summary>Convertir medidas de otra receta (opcional)</summary>
+      <p class="prepare-intro">Úsalo si estás leyendo una receta de fuera que mide en tazas, cucharadas u onzas. Las fichas completas de Mi CREAMi ya incluyen las cantidades.</p>
       <form class="form-stack" id="convert">
         <div class="field-grid">
           <label>Cantidad<input name="quantity" value="1" autocomplete="off"></label>
@@ -385,7 +400,7 @@ function prepare() {
       </form>
       <p class="muted subtle">Para convertir tazas o cucharadas de un ingrediente a gramos, usa su densidad medida. Por ejemplo, pesa una cantidad de ese ingrediente y divide sus gramos por sus mililitros.</p>
       ${officialLink('https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'Factores de conversión de NIST')}
-    </section>`;
+    </details>`;
 }
 
 function renderTimers() {
@@ -444,7 +459,7 @@ function settingsPage() {
     </section>
     <section class="panel"><h2>Catálogo</h2>
       <p>${catalog.length} fichas enlazadas · Revisado el ${shortDate.format(new Date(catalogDate))}.</p>
-      <p class="muted subtle">Las fotos, cantidades y pasos oficiales se consultan en Ninja. Puedes traducir allí la página con Safari. El índice local se actualiza al publicar una revisión.</p>
+      <p class="muted subtle">Las fichas completas incluyen medidas métricas y pasos para tu máquina. Las referencias enlazadas se consultan en Ninja y puedes abrir su traducción en Safari.</p>
       <div class="actions"><button class="button secondary" id="check-update">Buscar actualizaciones</button>
         ${officialLink(OFFICIAL_CATALOG, 'Catálogo en directo')}</div>
       <p class="subtle">${officialLink(TERMS, 'Condiciones del sitio de Ninja')}</p>
@@ -462,6 +477,7 @@ function showOfflineState() {
 
 function render({ focus = true } = {}) {
   const [name, key] = location.hash.slice(1).split('/');
+  if (name === 'explorar' && key === 'ninja') filterState.explorar.collection = 'ninja';
   route = { name: panels.has(name) ? name : 'explorar', key };
   const recipe = getRecipe(route.key);
   let page;

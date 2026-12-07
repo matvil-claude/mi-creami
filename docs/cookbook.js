@@ -11,7 +11,7 @@ const vanilla = (amount) => ['Extracto de vainilla', amount, 'ml'];
 const cacao = (amount) => ['Cacao puro en polvo', amount, 'g', true];
 const agave = (amount) => ['Sirope de agave', amount, 'ml'];
 const coconut = (amount) => ['Leche de coco entera sin azúcar', amount, 'ml'];
-const photos = {
+export const photos = {
   vanilla: ['vanilla.jpg', 'Cucurucho de helado de vainilla', 'BrokenSphere', 'Vanilla ice cream cone.JPG', 'by-sa/3.0'],
   chocolate: ['chocolate.jpg', 'Helado de chocolate', 'ElinorD', 'Chocolate ice cream.jpg', 'by-sa/2.5'],
   mango: ['mango.jpg', 'Sorbete de mango', 'stu_spivack', 'Mango sorbet.jpg', 'by-sa/2.0'],

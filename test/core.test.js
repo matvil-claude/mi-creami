@@ -145,3 +145,19 @@ test('la despensa resuelve ingredientes completos y distingue faltantes y coinci
   assert.deepEqual(pantryMatches(cookbook, ['cebolla']), []);
   assert.deepEqual(readBackup(makeBackup({ ...emptyData(), pantry: ['leche entera'] })).pantry, ['leche entera']);
 });
+
+test('las fichas de Ninja conservan el identificador original y se pueden cocinar con medidas métricas', async () => {
+  const { metricCatalog } = await import('../docs/ninja-metric.js');
+  const originals = new Map(catalog.map(recipe => [recipe.id, recipe.url]));
+  const adapted = metricCatalog.filter(recipe => recipe.metricOfficial);
+  assert.equal(metricCatalog.length, catalog.length);
+  assert.ok(adapted.length >= 30);
+  for (const recipe of adapted) {
+    assert.equal(recipe.url, originals.get(recipe.id));
+    assert.ok(Object.hasOwn(PROGRAMS, recipe.program));
+    assert.ok(recipe.steps.length >= 3);
+    assert.ok(recipe.ingredients.every(item => ['g', 'ml', 'piece'].includes(item.unit) && item.amount > 0));
+    if (recipe.photo) await readFile(new URL('../docs/assets/' + recipe.photo[0], import.meta.url));
+  }
+  assert.ok(adapted.some(recipe => recipe.ingredients.some(ingredient => ingredient.stage === 'extras')));
+});

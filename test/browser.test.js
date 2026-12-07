@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { chromium, webkit, devices } from 'playwright';
 import { cookbook } from '../docs/cookbook.js';
+import { metricCatalog } from '../docs/ninja-metric.js';
 import { catalog } from '../docs/catalog.js';
 
 const root = new URL('../docs/', import.meta.url);
@@ -88,7 +89,8 @@ async function testPersonalFlows(t, runtime, driver) {
   const { url, update } = live ? { url: live } : await serverForApp(t);
   const { page, context, exceptions } = await testInstalledAssets(t, driver, runtime, url);
   const count = page.locator('#catalog-count');
-  await textIncludes(count, cookbook.length + ' recetas');
+  const adapted = metricCatalog.filter(recipe => recipe.metricOfficial).length;
+  await textIncludes(count, cookbook.length + adapted + ' recetas');
   await page.getByRole('link', { name: 'Helado cremoso de vainilla', exact: true }).click();
   await page.getByRole('heading', { name: 'Ingredientes y compra' }).waitFor();
   await page.getByRole('heading', { name: 'Paso a paso' }).waitFor();
@@ -104,8 +106,10 @@ async function testPersonalFlows(t, runtime, driver) {
   await page.reload();
   await page.getByRole('button', { name: 'Quitar Puré de mango en conserva' }).waitFor();
   await page.getByRole('link', { name: 'Explorar', exact: true }).click();
-  await page.getByRole('button', { name: 'Índice oficial de Ninja' }).click();
-  await textIncludes(count, catalog.length + ' recetas');
+  await page.getByRole('button', { name: 'Referencias' }).click();
+  await textIncludes(count, catalog.length - adapted + ' recetas');
+  await page.getByRole('button', { name: 'Ninja completas' }).click();
+  await textIncludes(count, adapted + ' recetas');
 
   await page.getByLabel('Buscar', { exact: true }).fill('sorbete limon miel');
   await textIncludes(count, '1 receta');
@@ -113,7 +117,7 @@ async function testPersonalFlows(t, runtime, driver) {
   await textIncludes(count, '0 recetas');
   await page.getByLabel('Categoría', { exact: true }).selectOption('');
   await page.getByRole('link', { name: 'Sorbete de arándanos y limón', exact: true }).click();
-  assert.match(await page.getByRole('link', { name: 'Leer receta en Ninja' }).getAttribute('href'), /REC6233\.html$/);
+  assert.match(await page.getByRole('link', { name: 'Consultar la fuente de la receta' }).getAttribute('href'), /REC6233\.html$/);
   await page.getByText('SCOOP · SORBET', { exact: true }).waitFor();
   const favorite = page.getByRole('button', { name: 'Favorito: Sorbete de arándanos y limón' });
   await favorite.click();
@@ -123,7 +127,13 @@ async function testPersonalFlows(t, runtime, driver) {
   await page.getByLabel('Cremosidad', { exact: true }).selectOption('4');
   await page.getByRole('button', { name: 'Guardar valoración' }).click();
   await page.getByText('Valoración guardada.').waitFor();
-  await page.getByRole('link', { name: 'Crear mi ficha' }).click();
+  await page.getByRole('heading', { name: 'Paso a paso' }).waitFor();
+  await textIncludes(page.locator('#shopping'), '296 g');
+  await page.getByRole('link', { name: 'Guardar mi versión' }).click();
+  await page.locator('#editor').waitFor();
+  while (await page.getByRole('button', { name: 'Quitar ingrediente' }).count() > 1) {
+    await page.getByRole('button', { name: 'Quitar ingrediente' }).last().click();
+  }
   await page.getByLabel('Nombre', { exact: true }).fill('Receta de prueba');
   await page.getByLabel('Ingrediente', { exact: true }).fill('Leche');
   await page.getByLabel('Cantidad', { exact: true }).fill('1 1/2');
@@ -154,6 +164,8 @@ async function testPersonalFlows(t, runtime, driver) {
   const calendar = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Guardar aviso en Calendario' }).click();
   assert.match(await readFile(await (await calendar).path(), 'utf8'), /BEGIN:VALARM/);
+  assert.equal(await page.locator('#convert').isVisible(), false);
+  await page.getByText('Convertir medidas de otra receta (opcional)', { exact: true }).click();
   const converter = page.locator('#convert');
   await converter.getByLabel('Cantidad').fill('½');
   await textIncludes(page.locator('#converted'), '118,294 ml');
@@ -199,7 +211,7 @@ async function testPersonalFlows(t, runtime, driver) {
   await page.getByRole('link', { name: 'Sorbete de mango de un ingrediente' }).click();
   await page.getByRole('heading', { name: 'Paso a paso' }).waitFor();
   await page.locator('.recipe-photo img').evaluate(img => img.decode());
-  await page.getByRole('link', { name: 'Preparar', exact: true }).click();
+  await page.getByRole('link', { name: 'Congelar', exact: true }).click();
   await page.getByRole('heading', { name: 'Receta editada' }).waitFor();
   await page.close();
 
