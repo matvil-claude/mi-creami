@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcf7ef">
+  <meta name="description" content="Tu recetario para la Ninja CREAMi Scoop & Swirl NC701EU.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mi CREAMi">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Mi CREAMi</title>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="top wrap">
+      <a class="brand" href="#explorar" aria-label="Mi CREAMi, inicio"><img src="./assets/icon-192.png" width="38" height="38" alt="">Mi CREAMi</a>
+      <span class="model">Ninja Scoop &amp; Swirl <span>NC701EU</span></span>
+      <a class="settings" href="#ajustes" aria-label="Ajustes e instalación" title="Ajustes e instalación">⚙</a>
+    </div>
+  </header>
+  <div class="update wrap" id="update" hidden><span>Hay una actualización lista.</span><button class="button small" id="apply-update">Actualizar la app</button></div>
+  <main class="wrap" id="main" tabindex="-1">
+    <p role="status">Cargando Mi CREAMi…</p>
+  </main>
+  <nav class="tabs" aria-label="Menú principal">
+    <div class="wrap" id="tab-links">
+      <a href="#explorar" data-tab="explorar"><span class="tab-symbol" aria-hidden="true">⌕</span>Explorar</a>
+      <a href="#recetario" data-tab="recetario"><span class="tab-symbol" aria-hidden="true">♡</span>Recetario</a>
+      <a href="#preparar" data-tab="preparar"><span class="tab-symbol" aria-hidden="true">◷</span>Preparar</a>
+      <a href="#guia" data-tab="guia"><span class="tab-symbol" aria-hidden="true">☷</span>Guía</a>
+    </div>
+  </nav>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <noscript>Activa JavaScript para usar Mi CREAMi.</noscript>
+</body>
+</html>

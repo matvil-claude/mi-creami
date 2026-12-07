@@ -1,0 +1,32 @@
+# Mi CREAMi
+
+Recetario independiente en castellano para la Ninja CREAMi Scoop & Swirl NC701EU. Se sirve como PWA estática en GitHub Pages. Los datos personales se guardan en IndexedDB, en el dispositivo.
+
+## Instalar en iPhone
+
+1. Abre [Mi CREAMi](https://matvil-claude.github.io/mi-creami/) en Safari.
+2. Pulsa **Compartir → Añadir a pantalla de inicio**. En versiones recientes de Safari, Compartir también puede estar en el menú **Más**.
+3. Si ves **Abrir como app web**, actívalo y pulsa **Añadir**.
+4. Abre el nuevo icono con conexión. En **Ajustes e instalación**, comprueba que diga **Disponible sin conexión**.
+
+Para mover tus datos entre dispositivos, exporta la copia JSON desde Ajustes y restáurala después de abrir la aplicación instalada en el otro dispositivo. Para avisos de congelación con la app cerrada, importa el archivo de Calendario y verifica que el aviso se haya añadido.
+
+## Catálogo y fuentes
+
+- El índice inicial reúne 91 fichas distintas observadas al recorrer las seis páginas de resultados de [SharkNinja](https://www.sharkninja.com/discover/recipes/ninja-swirl-by-creami-recipes). Hubo dos resultados repetidos al paginar, con el mismo identificador y enlace. Cada ficha incluye una denominación descriptiva, palabras de búsqueda y el enlace a Ninja. En el enlace oficial están las cantidades, fotos y el procedimiento. Safari puede traducir la página de Ninja cuando ofrece esa opción.
+- La revisión de programas usa el [manual español de la NC701EU](https://support.sharkninja.es/es/article/Serie-NC701EU-Heladera-Ninja-CREAMi-Swirl-Gu%C3%ADa-del-usuario) y la [ficha española de la máquina](https://www.sharkninja.es/ninja-creami-scoop-swirl-12-funciones-2-tarrinas-grisnegro/NC701EU.html). El equivalente europeo de FRUIT WHIP es FRUITI. Las fichas que requieren FROZEN CUSTARD indican la diferencia y remiten a fichas de gelato compatibles.
+- Las [condiciones de SharkNinja](https://www.sharkninja.com/terms-and-conditions.html) impiden republicar o traducir el contenido sin permiso. El enlace al catálogo oficial da acceso a sus novedades. Las actualizaciones del índice se verifican y publican desde este repositorio.
+- La calculadora utiliza el volumen medido de la mezcla y comprueba el límite nominal de 480 ml por tarrina. La referencia de llenado es la marca física MAX FILL. Las equivalencias usan medidas de EE. UU. según [NIST SP 811](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9). Pasar de volumen a peso requiere conocer la densidad del ingrediente.
+
+## Desarrollo
+
+El sitio está en `docs/`. Sirve esa carpeta con un servidor HTTP local o usa GitHub Pages. No hay dependencias de ejecución, cuentas de la app ni servidor de datos.
+
+```sh
+npm ci
+npx playwright install webkit chromium
+npm test
+npm run test:navegador
+```
+
+Después de editar el catálogo o cualquier recurso publicado, ejecuta `npm run preparar` para regenerar el identificador de la caché, prueba y publica en `main`. El service worker ofrece la nueva versión en la aplicación. La prueba de navegador ejecuta un servidor aislado, y también admite verificar un sitio publicado usando `MI_CREAMI_URL`.

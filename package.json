@@ -1,0 +1,14 @@
+{
+  "name": "mi-creami",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preparar": "node scripts/service-worker.mjs",
+    "test": "node scripts/service-worker.mjs --check && node --test test/core.test.js",
+    "test:navegador": "node --test test/browser.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
