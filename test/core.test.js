@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { cookbook, ingredientOptions, pantryMatches } from '../docs/cookbook.js';
 import { catalog } from '../docs/catalog.js';
 import { CATEGORIES, PROGRAMS, UNITS, parseQuantity, convert, scaleBatch, searchMatches,
   clockText, calendarFile, FREEZE_TIME } from '../docs/core.js';
@@ -117,4 +118,30 @@ test('el manifiesto y los iconos admiten una instalación en subcarpeta', async 
   assert.match(html, /apple-touch-icon.*icon-180\.png/);
   assert.equal((await readFile(new URL('assets/icon-180.png', root))).readUInt32BE(16), 180);
   assert.deepEqual(Object.keys(UNITS).length, 13);
+});
+
+test('las fichas completas traen compras métricas, programa y preparación', () => {
+  assert.ok(cookbook.length >= 10);
+  const known = new Set(catalog.map(recipe => recipe.id));
+  for (const recipe of cookbook) {
+    assert.equal(known.has(recipe.id), false);
+    known.add(recipe.id);
+    assert.ok(Object.hasOwn(PROGRAMS, recipe.program));
+    assert.ok(recipe.steps.length >= 3);
+    assert.ok(recipe.ingredients.every(item => ['g', 'ml', 'piece'].includes(item.unit) && item.amount > 0));
+    assert.ok(recipe.photo);
+  }
+  const vanilla = cookbook.find(recipe => recipe.id === 'rec900001');
+  assert.equal(vanilla.ingredients.find(item => item.name === 'Leche entera').amount, 325);
+});
+
+test('la despensa resuelve ingredientes completos y distingue faltantes y coincidencias parciales', () => {
+  const dishes = pantryMatches(cookbook, ['pure de mango en conserva', 'leche entera']);
+  assert.equal(dishes[0].recipe.id, 'rec900006');
+  assert.deepEqual(dishes[0].missing, []);
+  assert.ok(dishes.find(item => item.recipe.id === 'rec900001').missing.includes('Azúcar blanco fino'));
+  const all = ingredientOptions(cookbook);
+  assert.equal(all.filter(([key]) => key === 'leche entera').length, 1);
+  assert.deepEqual(pantryMatches(cookbook, ['cebolla']), []);
+  assert.deepEqual(readBackup(makeBackup({ ...emptyData(), pantry: ['leche entera'] })).pantry, ['leche entera']);
 });

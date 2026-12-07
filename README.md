@@ -11,6 +11,12 @@ Recetario independiente en castellano para la Ninja CREAMi Scoop & Swirl NC701EU
 
 Para mover tus datos entre dispositivos, exporta la copia JSON desde Ajustes y restáurala después de abrir la aplicación instalada en el otro dispositivo. Para avisos de congelación con la app cerrada, importa el archivo de Calendario y verifica que el aviso se haya añadido.
 
+## Recetas completas y despensa
+
+En **Explorar** se muestran primero diez fichas listas para cocinar, con el programa de la NC701EU, pasos, ingredientes en gramos o mililitros (y unidades para piezas), fotografías ilustrativas y cantidades para una o dos tarrinas. Las fichas y fotos se guardan para consultarlas sin conexión. La **Despensa** busca ingredientes a medida que escribes, indica qué recetas coinciden por completo y muestra qué ingredientes faltan en las demás. El cálculo incluye recetas propias y fichas con lista completa. La copia de seguridad conserva tu selección de ingredientes.
+
+Las fichas parten de datos y métodos comprobados en la [guía oficial británica para Ninja Swirl](https://support.ninjakitchen.co.uk/hc/en-gb/article_attachments/21339790887324), Ninja Test Kitchen o la [receta de vainilla de Margin Making Mom](https://marginmakingmom.com/ninja-creami-swirl-vanilla-soft-serve/) (5/5, tres votos en la fuente). Las valoraciones de lectores se distinguen de la procedencia oficial. Los pesos de cucharadas de ingredientes secos son aproximados y se señalan en la lista. Las fotos de Wikimedia Commons incluyen autor, ficha de procedencia, licencia y aviso de tamaño adaptado en cada ficha. Ilustran el tipo de postre.
+
 ## Catálogo y fuentes
 
 - El índice inicial reúne 91 fichas distintas observadas al recorrer las seis páginas de resultados de [SharkNinja](https://www.sharkninja.com/discover/recipes/ninja-swirl-by-creami-recipes). Hubo dos resultados repetidos al paginar, con el mismo identificador y enlace. Cada ficha incluye una denominación descriptiva, palabras de búsqueda y el enlace a Ninja. En el enlace oficial están las cantidades, fotos y el procedimiento. Safari puede traducir la página de Ninja cuando ofrece esa opción.

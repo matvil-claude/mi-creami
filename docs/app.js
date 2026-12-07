@@ -1,19 +1,20 @@
 import { catalog, catalogDate } from './catalog.js';
+import { cookbook, ingredientOptions, pantryMatches } from './cookbook.js';
 import {
   CATEGORIES, PROGRAMS, UNITS, MAX_FILL, FREEZE_TIME, searchMatches,
-  parseQuantity, convert, scaleBatch, numberLabel, clockText, calendarFile
+  parseQuantity, convert, scaleBatch, numberLabel, clockText, calendarFile, normalize
 } from './core.js';
 import { readData, updateData, emptyData, makeBackup, readBackup, ratingFields, MAX_BACKUP_SIZE } from './storage.js';
 import { guide, OFFICIAL_CATALOG, TERMS, APPLE_INSTALL } from './guide.js';
 
 const main = document.querySelector('#main');
 const notice = document.querySelector('#notice');
-const byId = new Map(catalog.map(recipe => [recipe.id, recipe]));
-const filterState = { explorar: { query: '', category: '' }, recetario: { query: '', category: '', group: 'all' } };
+const byId = new Map([...cookbook, ...catalog].map(recipe => [recipe.id, recipe]));
+const filterState = { explorar: { query: '', category: '', collection: 'complete' }, recetario: { query: '', category: '', group: 'all' } };
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('mi-creami') : null;
 const dateTime = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 const shortDate = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' });
-const panels = new Set(['explorar', 'recetario', 'preparar', 'guia', 'ajustes', 'receta', 'editar']);
+const panels = new Set(['explorar', 'recetario', 'preparar', 'guia', 'ajustes', 'receta', 'editar', 'despensa']);
 const stageNames = { base: 'Base', extras: 'Extras', servir: 'Para servir' };
 let data = emptyData();
 let readOnly = false;
@@ -78,6 +79,7 @@ async function refreshData() {
     readOnly = false;
     if (['explorar', 'recetario'].includes(route.name)) renderResults();
     if (route.name === 'preparar') renderTimers();
+    if (route.name === 'despensa') renderPantry();
   } catch {
     readOnly = true;
   }
@@ -92,10 +94,12 @@ function favorite(recipe) {
 function card(recipe) {
   const official = byId.has(recipe.id);
   return `<article class="card">
-    <div class="card-visual" data-kind="${recipe.category}">${favorite(recipe)}</div>
+    <div class="card-visual ${recipe.photo ? 'with-photo' : ''}" data-kind="${recipe.category}">
+      ${recipe.photo ? `<a href="#receta/${recipe.id}" tabindex="-1" aria-hidden="true"><img src="./assets/${recipe.photo[0]}" alt="" loading="lazy"></a>` : ''}
+      ${favorite(recipe)}</div>
     <div class="card-body"><span class="type">${CATEGORIES[recipe.category]}</span>
       <h3><a href="#receta/${recipe.id}">${escape(recipe.name)}</a></h3>
-      <small class="muted">${official ? 'Ninja Test Kitchen' : 'Receta propia'}</small>
+      <small class="muted">${recipe.steps && official ? (recipe.review ? escape(recipe.review) : 'Ficha completa · g y ml') : official ? 'Ninja Test Kitchen' : 'Receta propia'}</small>
     </div></article>`;
 }
 
@@ -104,15 +108,19 @@ function listPage(personal) {
   return `${personal ? header('Mi recetario', 'Tus recetas, favoritas y valoraciones.') : `
     <section class="hero">
       <div class="hero-text"><p class="kicker">Para tu Ninja Scoop &amp; Swirl</p>
-        <h1>Mi CREAMi</h1><p>Encuentra tu próximo helado y guarda la receta a tu gusto.</p>
-        <a class="button light" href="#editar">+ Nueva receta</a>
+        <h1>Mi CREAMi</h1><p>Recetas con ingredientes, cantidades y preparación para tu NC701EU.</p>
+        <a class="button light" href="#despensa">Qué puedo hacer</a>
       </div>
-      <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hero-art" aria-hidden="true"></div>
     </section>`}
     <div class="catalog-head">
       ${personal ? `<div class="actions"><a class="button" href="#editar">+ Nueva receta</a>
         <a class="button secondary" href="#ajustes">Copias e instalación</a></div>` :
-        `<h2>Catálogo de Ninja</h2><p class="muted subtle">Índice en castellano. Las recetas completas y sus fotos se abren en Ninja.</p>`}
+        `<h2>Explorar recetas</h2>
+          <div class="actions collection">
+            <button type="button" class="button secondary" data-collection="complete" aria-pressed="${state.collection === 'complete'}">Recetas completas</button>
+            <button type="button" class="button secondary" data-collection="index" aria-pressed="${state.collection === 'index'}">Índice oficial de Ninja</button>
+          </div>`}
     </div>
     <div class="toolbar">
       <label>Buscar<input id="search" type="search" value="${escape(state.query)}" placeholder="Vainilla, yogur, sorbete…" autocomplete="off"></label>
@@ -139,7 +147,7 @@ function renderResults() {
     if (state.group === 'rated') return rated;
     return own || saved || rated;
   };
-  const filtered = (personal ? [...data.recipes, ...catalog].filter(keep) : catalog)
+  const filtered = (personal ? [...data.recipes, ...cookbook, ...catalog].filter(keep) : state.collection === 'complete' ? cookbook : catalog)
     .filter(recipe => (!state.category || recipe.category === state.category) && searchMatches(recipe, state.query));
   results.innerHTML = filtered.length ? filtered.map(card).join('') :
     `<p class="muted">${personal && !state.query && !state.category && state.group === 'all'
@@ -163,6 +171,92 @@ function ratingForm(recipe) {
       </label>`).join('')}</div>
       <div class="actions"><button class="button secondary">Guardar valoración</button></div>
     </form></section>`;
+}
+
+function photoFigure(recipe) {
+  if (!recipe.photo) return '';
+  const [file, alt, author, source, license] = recipe.photo;
+  return `<figure class="recipe-photo"><img src="./assets/${file}" alt="${escape(alt)}">
+    <figcaption>Foto ilustrativa · ${officialLink('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(source), author)}
+    · ${officialLink('https://creativecommons.org/licenses/' + license + '/', 'CC ' + license.toUpperCase().replace('/', ' '))}
+    · Tamaño adaptado</figcaption></figure>`;
+}
+
+function completeDetail(recipe) {
+  return `<a class="decoration" href="#explorar">← Explorar</a>
+    <div class="page-head"><p class="kicker">${CATEGORIES[recipe.category]}</p><h1>${escape(recipe.name)}</h1>
+      <p>${recipe.review ? escape(recipe.review) : escape(recipe.sourceLabel)}${recipe.freezeRequired ? ' · Congelación de 24 horas' : ' · Preparación directa'}</p>
+      <div class="actions">${favorite(recipe)}<a class="button secondary" href="#editar/${recipe.id}">Guardar mi versión</a></div>
+    </div>
+    ${photoFigure(recipe)}
+    <section class="panel tint"><h2>Programa de la NC701EU</h2><p>${programText(recipe.program)}</p></section>
+    <section class="panel"><div class="shopping-heading"><h2>Ingredientes y compra</h2>
+      <label>Tarrinas<select id="cook-count" aria-label="Tarrinas"><option value="1">1 tarrina</option><option value="2">2 tarrinas</option></select></label>
+    </div>
+    <div id="shopping"></div>
+    <p class="muted subtle">Con dos tarrinas, prepara el total y reparte la mezcla a partes iguales. Respeta la marca MAX FILL de cada tarrina.</p>
+    ${recipe.note ? `<p class="muted subtle">${escape(recipe.note)}</p>` : ''}</section>
+    <section class="panel"><h2>Paso a paso</h2><ol class="cook-steps">${recipe.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>
+    ${recipe.freezeRequired ? `<button class="button secondary" data-freeze="${recipe.id}">Iniciar congelación de 24 h</button>` : ''}</section>
+    <p>${officialLink(recipe.url, 'Consultar la fuente de la receta')}
+    · ${officialLink('https://www.kingarthurbaking.com/learn/ingredient-weight-chart', 'Tabla de pesos')}
+    · ${officialLink('https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9', 'Equivalencias NIST')}</p>${ratingForm(recipe)}`;
+}
+
+function renderShopping(recipe) {
+  const box = document.querySelector('#shopping');
+  if (!box || !recipe) return;
+  const scale = Number(document.querySelector('#cook-count').value);
+  box.innerHTML = `<ul class="shopping-list">${recipe.ingredients.map(item => `<li>
+    <label><input type="checkbox"><span>${escape(item.name)}</span><strong>${item.estimated ? '≈ ' : ''}${fmt(item.amount * scale)} ${UNITS[item.unit][0]}</strong></label>
+    </li>`).join('')}</ul>`;
+}
+
+const pantryRecipes = () => [...cookbook, ...data.recipes];
+
+function pantryPage() {
+  return `${header('Qué puedo hacer', 'Elige lo que tienes en casa y mira qué te falta para cada receta.')}
+    <section class="panel pantry-panel"><label>Buscar ingrediente
+      <input id="pantry-search" type="search" autocomplete="off" placeholder="Leche, cacao, mango…"
+        aria-controls="pantry-options"></label>
+      <div id="pantry-options" class="pantry-options"></div>
+      <p class="subtle muted">Puedes elegir ingredientes de las fichas completas y de tus recetas propias.</p>
+      <h2>Mis ingredientes</h2><div id="pantry-selected" class="actions"></div>
+    </section>
+    <div id="pantry-results"></div>`;
+}
+
+function renderSuggestions() {
+  const field = document.querySelector('#pantry-search');
+  if (!field) return;
+  const keys = new Set(data.pantry || []);
+  const query = normalize(field.value);
+  const items = ingredientOptions(pantryRecipes()).filter(([key, name]) =>
+    !keys.has(key) && query.split(' ').every(word => key.includes(word) || normalize(name).includes(word)));
+  document.querySelector('#pantry-options').innerHTML = items.length ?
+    items.map(([key, name]) => `<button type="button" data-pantry-add="${escape(key)}">${escape(name)}</button>`).join('') :
+    '<p class="muted subtle">No hay más coincidencias.</p>';
+}
+
+function renderPantry() {
+  const selected = document.querySelector('#pantry-selected');
+  if (!selected) return;
+  const names = new Map(ingredientOptions(pantryRecipes()));
+  const keys = data.pantry || [];
+  selected.innerHTML = keys.length ? keys.map(key =>
+    `<button type="button" class="button secondary small" data-pantry-remove="${escape(key)}" aria-label="${escape('Quitar ' + (names.get(key) || key))}">${escape(names.get(key) || key)} ×</button>`).join('') :
+    '<p class="muted">Todavía no has añadido ingredientes.</p>';
+  const list = document.querySelector('#pantry-results');
+  const matches = pantryMatches(pantryRecipes(), keys);
+  const ready = matches.filter(item => !item.missing.length);
+  const near = matches.filter(item => item.missing.length);
+  const results = items => `<div class="grid">${items.map(item => `<div>${card(item.recipe)}
+    ${item.missing.length ? `<p class="missing">Te falta: ${item.missing.map(escape).join(', ')}</p>` : ''}</div>`).join('')}</div>`;
+  list.innerHTML = keys.length ? `<h2>Puedes preparar</h2>
+      ${ready.length ? results(ready) : '<p class="muted">Todavía no están todos los ingredientes de ninguna receta.</p>'}
+      ${near.length ? `<h2>Si compras lo que te falta</h2>${results(near)}` : ''}
+      <p class="subtle muted">Comprueba en la ficha que tienes cantidad suficiente.</p>` : '';
+  renderSuggestions();
 }
 
 function batchPanel(recipe) {
@@ -199,6 +293,7 @@ function renderBatch(recipe) {
 }
 
 function detail(recipe) {
+  if (Array.isArray(recipe?.steps)) return completeDetail(recipe);
   if (!recipe) return header('Receta no disponible') + '<a href="#explorar">Volver a explorar</a>';
   const official = byId.has(recipe.id);
   const source = official ? recipe : byId.get(recipe.source);
@@ -246,7 +341,8 @@ function ingredientRow(item = { name: '', amount: null, unit: 'g', stage: 'base'
 function editor(key) {
   const existing = getRecipe(key);
   const official = existing && byId.has(existing.id);
-  const items = existing && !official ? existing.ingredients : [];
+  const complete = Array.isArray(existing?.steps);
+  const items = existing && (!official || complete) ? existing.ingredients : [];
   return `<a class="decoration" href="#${existing ? 'receta/' + existing.id : 'recetario'}">← Volver</a>
     ${header(official ? 'Mi ficha personal' : existing ? 'Editar receta' : 'Nueva receta')}
     <form class="panel form-stack" id="editor">
@@ -255,13 +351,13 @@ function editor(key) {
         <label>Categoría<select name="category" aria-label="Categoría">${categoryOptions(existing?.category || 'scoop')}</select></label>
         <label>Programa en la máquina<select name="program" aria-label="Programa en la máquina">${programOptions(existing?.program || '')}</select></label>
       </div>
-      ${official ? `<p class="muted subtle">Introduce tus ingredientes y medidas. ${officialLink(existing.url, 'Consultar el original')}</p>` : ''}
+      ${official && !complete ? `<p class="muted subtle">Introduce tus ingredientes y medidas. ${officialLink(existing.url, 'Consultar el original')}</p>` : ''}
       <div><h2>Ingredientes</h2><p class="muted subtle">Puedes escribir 0,5, ½ o 1 1/2. Si la cantidad es al gusto, déjala vacía.</p>
         <div id="ingredients">${items.length ? items.map(ingredientRow).join('') : ingredientRow()}</div>
         <button class="button secondary" type="button" id="add-ingredient">+ Añadir ingrediente</button>
       </div>
       <label>Volumen medido de la base (ml)<input name="volume" inputmode="decimal" value="${escape(existing?.volume)}" placeholder="Opcional"></label>
-      <label>Preparación y notas<textarea name="steps" maxlength="20000">${escape(official ? '' : existing?.steps)}</textarea></label>
+      <label>Preparación y notas<textarea name="steps" maxlength="20000">${escape(complete ? existing.steps.join('\n') : official ? '' : existing?.steps)}</textarea></label>
       <div class="actions"><button class="button">Guardar receta</button></div>
     </form>`;
 }
@@ -340,7 +436,7 @@ function settingsPage() {
       ${officialLink(APPLE_INSTALL, 'Guía de instalación de Apple')}
     </section>
     <section class="panel"><h2>Copias de seguridad</h2>
-      <p>Los datos personales solo se guardan en este dispositivo. Exporta una copia para conservar tus recetas, favoritos, valoraciones y temporizadores, o para llevarlos a otro dispositivo.</p>
+      <p>Los datos personales solo se guardan en este dispositivo. Exporta una copia para conservar tus recetas, favoritos, valoraciones, despensa y temporizadores, o para llevarlos a otro dispositivo.</p>
       <div class="actions"><button class="button" id="export">Exportar copia</button>
         <button class="button secondary" id="restore">Restaurar copia</button>
         <input hidden type="file" id="backup-file" accept=".json,application/json">
@@ -371,6 +467,7 @@ function render({ focus = true } = {}) {
   let page;
   switch (route.name) {
     case 'recetario': page = listPage(true); break;
+    case 'despensa': page = pantryPage(); break;
     case 'receta': page = detail(recipe); break;
     case 'editar': page = editor(route.key); break;
     case 'preparar': page = prepare(); break;
@@ -388,7 +485,9 @@ function render({ focus = true } = {}) {
   document.title = (main.querySelector('h1')?.textContent || 'Mi CREAMi');
   if (document.title !== 'Mi CREAMi') document.title += ' · Mi CREAMi';
   renderResults();
+  renderPantry();
   renderBatch(recipe);
+  renderShopping(recipe);
   renderTimers();
   renderConversion();
   showOfflineState();
@@ -488,12 +587,20 @@ main.addEventListener('input', event => {
     filterState[route.name].query = event.target.value;
     renderResults();
   }
+  if (event.target.id === 'pantry-search') renderSuggestions();
   if (event.target.closest('#batch')) renderBatch(getRecipe(route.key));
   if (event.target.closest('#convert')) renderConversion();
 });
 
+main.addEventListener('keydown', event => {
+  if (event.target.id !== 'pantry-search' || event.key !== 'Enter') return;
+  event.preventDefault();
+  main.querySelector('[data-pantry-add]')?.click();
+});
+
 main.addEventListener('change', async event => {
   const target = event.target;
+  if (target.id === 'cook-count') renderShopping(getRecipe(route.key));
   if (target.id === 'category' || target.id === 'group') {
     filterState[route.name][target.id] = target.value;
     renderResults();
@@ -517,6 +624,25 @@ main.addEventListener('change', async event => {
 main.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
+  if (button.dataset.collection) {
+    filterState.explorar.collection = button.dataset.collection;
+    main.querySelectorAll('[data-collection]').forEach(control =>
+      control.setAttribute('aria-pressed', String(control === button)));
+    renderResults();
+  }
+  if (button.dataset.pantryAdd || button.dataset.pantryRemove) {
+    const adding = button.dataset.pantryAdd;
+    const removing = button.dataset.pantryRemove;
+    if (await change(state => ({
+      ...state, pantry: [...new Set([...(state.pantry || []), ...(adding ? [adding] : [])])]
+        .filter(key => key !== removing)
+    }))) {
+      const field = main.querySelector('#pantry-search');
+      if (field && adding) field.value = '';
+      renderPantry();
+      field?.focus();
+    }
+  }
   const key = button.dataset.favorite;
   if (key) {
     button.disabled = true;

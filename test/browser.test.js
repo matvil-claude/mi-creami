@@ -4,12 +4,13 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { chromium, webkit, devices } from 'playwright';
+import { cookbook } from '../docs/cookbook.js';
 import { catalog } from '../docs/catalog.js';
 
 const root = new URL('../docs/', import.meta.url);
 const prefix = '/mi-creami/';
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css',
-  png: 'image/png', webmanifest: 'application/manifest+json' };
+  png: 'image/png', jpg: 'image/jpeg', webmanifest: 'application/manifest+json' };
 
 async function serverForApp(t) {
   let replaceWorker = false;
@@ -66,7 +67,7 @@ async function testInstalledAssets(t, driver, runtime, url) {
     insecure: !window.isSecureContext,
     scope: (await navigator.serviceWorker.ready).scope,
     manifest: await (await fetch('./manifest.webmanifest')).json(),
-    icons: [...document.images].every(img => img.complete && img.naturalWidth > 0),
+    icons: [...document.querySelectorAll('.brand img')].every(img => img.complete && img.naturalWidth > 0),
     cache: (await (await caches.open((await caches.keys()).find(key => key.includes('mi-creami:')))).keys()).length
   }));
   assert.equal(local.insecure, false);
@@ -87,6 +88,23 @@ async function testPersonalFlows(t, runtime, driver) {
   const { url, update } = live ? { url: live } : await serverForApp(t);
   const { page, context, exceptions } = await testInstalledAssets(t, driver, runtime, url);
   const count = page.locator('#catalog-count');
+  await textIncludes(count, cookbook.length + ' recetas');
+  await page.getByRole('link', { name: 'Helado cremoso de vainilla', exact: true }).click();
+  await page.getByRole('heading', { name: 'Ingredientes y compra' }).waitFor();
+  await page.getByRole('heading', { name: 'Paso a paso' }).waitFor();
+  const figure = page.getByRole('img', { name: /cucurucho/i });
+  assert.equal(await figure.evaluate(img => img.decode().then(() => img.naturalWidth > 0)), true);
+  await page.getByLabel('Tarrinas').selectOption('2');
+  await textIncludes(page.locator('#shopping'), '650 ml');
+  await page.getByRole('link', { name: 'Despensa', exact: true }).click();
+  await page.getByLabel('Buscar ingrediente').fill('puré de mango');
+  await page.getByRole('button', { name: 'Puré de mango en conserva', exact: true }).click();
+  await page.getByRole('heading', { name: 'Puedes preparar' }).waitFor();
+  await page.getByRole('link', { name: 'Sorbete de mango de un ingrediente' }).waitFor();
+  await page.reload();
+  await page.getByRole('button', { name: 'Quitar Puré de mango en conserva' }).waitFor();
+  await page.getByRole('link', { name: 'Explorar', exact: true }).click();
+  await page.getByRole('button', { name: 'Índice oficial de Ninja' }).click();
   await textIncludes(count, catalog.length + ' recetas');
 
   await page.getByLabel('Buscar', { exact: true }).fill('sorbete limon miel');
@@ -154,6 +172,7 @@ async function testPersonalFlows(t, runtime, driver) {
   assert.deepEqual(backup.data.ratings.rec6233, { sabor: 5, dulzor: 3, cremosidad: 4 });
   assert.equal(backup.data.favorites[0], 'rec6233');
   assert.equal(backup.data.timers.length, 1);
+  assert.deepEqual(backup.data.pantry, ['pure de mango en conserva']);
 
   await page.goto(ownUrl);
   page.once('dialog', dialog => dialog.accept());
@@ -176,6 +195,10 @@ async function testPersonalFlows(t, runtime, driver) {
   await page.getByRole('heading', { name: 'Receta editada' }).waitFor();
   await page.getByRole('link', { name: 'Guía', exact: true }).click();
   await page.getByRole('heading', { name: 'Guía de la máquina' }).waitFor();
+  await page.getByRole('link', { name: 'Despensa', exact: true }).click();
+  await page.getByRole('link', { name: 'Sorbete de mango de un ingrediente' }).click();
+  await page.getByRole('heading', { name: 'Paso a paso' }).waitFor();
+  await page.locator('.recipe-photo img').evaluate(img => img.decode());
   await page.getByRole('link', { name: 'Preparar', exact: true }).click();
   await page.getByRole('heading', { name: 'Receta editada' }).waitFor();
   await page.close();
@@ -208,7 +231,7 @@ test('WebKit · anchura móvil, desfase de 24 horas y escrituras concurrentes', 
   const { url } = process.env.MI_CREAMI_URL ? { url: process.env.MI_CREAMI_URL } : await serverForApp(t);
   const { page, context } = await testInstalledAssets(t, webkit, 'WebKit móvil', url);
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const hash of ['explorar', 'recetario', 'preparar', 'editar', 'guia', 'ajustes', 'receta/rec17322']) {
+  for (const hash of ['explorar', 'recetario', 'despensa', 'preparar', 'editar', 'guia', 'ajustes', 'receta/rec17322']) {
     await page.goto(url + '#' + hash);
     await page.getByRole('heading', { level: 1 }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, hash);

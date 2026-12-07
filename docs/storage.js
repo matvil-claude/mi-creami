@@ -31,6 +31,8 @@ export function validRecipe(recipe) {
 export function validateData(data) {
   if (!record(data) || !array(data.favorites, 5000) || !array(data.recipes, 1000) ||
       !array(data.timers, 100) || !record(data.ratings) || Object.keys(data.ratings).length > 5000) return false;
+  if (data.pantry !== undefined && (!array(data.pantry, 5000) ||
+      new Set(data.pantry).size !== data.pantry.length || !data.pantry.every(item => text(item, 160, true)))) return false;
   const ids = new Set(data.recipes.map(recipe => recipe?.id));
   const reference = id => typeof id === 'string' && idPattern.test(id) && (!localPattern.test(id) || ids.has(id));
   return ids.size === data.recipes.length && data.recipes.every(validRecipe) &&
