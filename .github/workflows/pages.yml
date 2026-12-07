@@ -1,0 +1,38 @@
+name: Publicar Mi CREAMi
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: mi-creami-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Obtener la revisión
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ejecutar pruebas de lógica
+        run: npm test
+      - name: Preparar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Empaquetar la app
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Publicar por HTTPS
+        id: deployment
+        uses: actions/deploy-pages@v4
