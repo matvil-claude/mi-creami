@@ -5,7 +5,7 @@ Recetario independiente en castellano para la Ninja CREAMi Scoop & Swirl NC701EU
 ## Instalar en iPhone
 
 1. Abre [Mi CREAMi](https://matvil-claude.github.io/mi-creami/) en Safari.
-2. Pulsa **Compartir → Añadir a pantalla de inicio**. En versiones recientes de Safari, Compartir también puede estar en el menú **Más**.
+2. Pulsa **Compartir → Añadir a pantalla de inicio**. Si no ves Compartir, abre el menú de página de Safari.
 3. Si ves **Abrir como app web**, actívalo y pulsa **Añadir**.
 4. Abre el nuevo icono con conexión. En **Ajustes e instalación**, comprueba que diga **Disponible sin conexión**.
 
@@ -17,6 +17,10 @@ Para mover tus datos entre dispositivos, exporta la copia JSON desde Ajustes y r
 - La revisión de programas usa el [manual español de la NC701EU](https://support.sharkninja.es/es/article/Serie-NC701EU-Heladera-Ninja-CREAMi-Swirl-Gu%C3%ADa-del-usuario) y la [ficha española de la máquina](https://www.sharkninja.es/ninja-creami-scoop-swirl-12-funciones-2-tarrinas-grisnegro/NC701EU.html). El equivalente europeo de FRUIT WHIP es FRUITI. Las fichas que requieren FROZEN CUSTARD indican la diferencia y remiten a fichas de gelato compatibles.
 - Las [condiciones de SharkNinja](https://www.sharkninja.com/terms-and-conditions.html) impiden republicar o traducir el contenido sin permiso. El enlace al catálogo oficial da acceso a sus novedades. Las actualizaciones del índice se verifican y publican desde este repositorio.
 - La calculadora utiliza el volumen medido de la mezcla y comprueba el límite nominal de 480 ml por tarrina. La referencia de llenado es la marca física MAX FILL. Las equivalencias usan medidas de EE. UU. según [NIST SP 811](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9). Pasar de volumen a peso requiere conocer la densidad del ingrediente.
+
+## Verificación
+
+Las pruebas de lógica cubren unidades, cantidades, catálogo, copias, temporizador e iconos. En Chromium y WebKit para macOS, con perfil táctil de iPhone, se probó la creación y edición del recetario, la búsqueda y los filtros, el guardado de favoritos y valoraciones, la restauración, el acceso sin red después de cerrar la ventana y la actualización de la caché. Se comprobó el manifiesto con Chromium, la anchura de 320 px en WebKit y las escrituras simultáneas. También se aplicó axe-core a siete pantallas y se revisaron las incidencias automáticas. La instalación mediante el menú de iOS requiere un dispositivo o simulador con Safari.
 
 ## Desarrollo
 

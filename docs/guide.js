@@ -2,7 +2,7 @@ export const OFFICIAL_CATALOG = 'https://www.sharkninja.com/discover/recipes/nin
 export const MANUAL = 'https://support.sharkninja.es/es/article/Serie-NC701EU-Heladera-Ninja-CREAMi-Swirl-Gu%C3%ADa-del-usuario';
 const MANUAL_PDF = 'https://ninjakitchen.it/INTERSHOP/web/WFS/SharkNinja-IT-Site/it_IT/ninjait/EUR/ViewProductAttachment-OpenFile?FileName=NC701EU_Istruzioni.pdf&amp;UnitName=SharkNinja-IT#page=24';
 export const TERMS = 'https://www.sharkninja.com/terms-and-conditions.html';
-export const APPLE_INSTALL = 'https://support.apple.com/es-es/guide/iphone/iphea86e5236/ios';
+export const APPLE_INSTALL = 'https://support.apple.com/es-es/guide/iphone/iphea86e5236/27/ios/27';
 
 export const guide = `
   <div class="page-head"><p class="kicker">Ninja NC701EU</p><h1>Guía de la máquina</h1>

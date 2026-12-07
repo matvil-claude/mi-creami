@@ -334,7 +334,7 @@ function renderConversion() {
 function settingsPage() {
   return `${header('Ajustes', 'Instalación, datos y catálogo.')}
     <section class="panel tint"><h2>Instalar en iPhone</h2>
-      <ol class="guide"><li>Abre Mi CREAMi en Safari.</li><li>Pulsa Compartir y elige Añadir a pantalla de inicio.</li>
+      <ol class="guide"><li>Abre Mi CREAMi en Safari.</li><li>Pulsa Compartir y elige Añadir a pantalla de inicio. Si no ves Compartir, abre el menú de página de Safari.</li>
       <li>Si aparece Abrir como app web, actívalo y pulsa Añadir.</li><li>Abre Mi CREAMi desde su icono con conexión hasta que aparezca «Disponible sin conexión».</li></ol>
       <p id="offline-state" role="status"></p>
       ${officialLink(APPLE_INSTALL, 'Guía de instalación de Apple')}
