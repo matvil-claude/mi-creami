@@ -26,7 +26,7 @@ const controlById = new Map(controls.map(control => [control[0], control]));
 const controlButton = (id) => {
   const [, panelLabel, spanish] = controlById.get(id);
   return `<button type="button" class="machine-key" data-machine-key="${id}" aria-pressed="${id === 'soft'}"
-    aria-label="${panelLabel}, ${spanish}">${id === 'display' ? '<strong>5</strong>' : ''}<span>${panelLabel}</span></button>`;
+    aria-label="${id === 'display' ? '5 ' : ''}${panelLabel}, ${spanish}">${id === 'display' ? '<strong>5</strong>' : ''}<span>${panelLabel}</span></button>`;
 };
 function controlCard([id, panelLabel, spanish, description]) {
   return `<article class="control-card" data-control-card="${id}">
@@ -37,7 +37,7 @@ function controlCard([id, panelLabel, spanish, description]) {
 export const panelGuide = `
   <section class="panel visual-guide"><h2>Panel de mandos</h2>
     <p>Toca el nombre que ves en tu máquina. La flecha te lleva a la traducción y te explica cuándo usarlo.</p>
-    <div class="machine-panel" aria-label="Esquema de los mandos de la Ninja NC701EU">
+    <div class="machine-panel" role="group" aria-label="Esquema de los mandos de la Ninja NC701EU">
       <div class="machine-row indicators">${['power', 'install', 'ready'].map(controlButton).join('')}</div>
       <div class="machine-row modes">${['soft', 'scoop'].map(controlButton).join('')}</div>
       <div class="machine-grid">

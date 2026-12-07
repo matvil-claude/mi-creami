@@ -6,8 +6,13 @@ const urls = new Set(files.map(path => new URL(path, root).href));
 const index = new URL('./index.html', root).href;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll([...urls].map(url => new Request(url, { cache: 'reload' })))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    const requests = [...urls].map(url => new Request(url, { cache: 'reload' }));
+    for (let start = 0; start < requests.length; start += 12) {
+      await cache.addAll(requests.slice(start, start + 12));
+    }
+  })());
 });
 
 self.addEventListener('activate', event => {
