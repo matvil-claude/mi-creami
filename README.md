@@ -1,10 +1,10 @@
 # Mi CREAMi
 
-Recetario independiente en castellano para la Ninja CREAMi Scoop & Swirl NC701EU. Se sirve como PWA estática en GitHub Pages. Los datos personales se guardan en IndexedDB, en el dispositivo.
+Recetario independiente en castellano para la Ninja CREAMi Scoop & Swirl NC701EU. La PWA pública se aloja en Sites. El código y las pruebas se mantienen en este repositorio independiente de GitHub. Los datos personales se guardan en IndexedDB, en el dispositivo.
 
 ## Instalar en iPhone
 
-1. Abre [Mi CREAMi](https://matvil-claude.github.io/mi-creami/) en Safari.
+1. Abre [Mi CREAMi](https://mi-creami-matvil.dusky-charm-9999.chatgpt.site/) en Safari.
 2. Pulsa **Compartir → Añadir a pantalla de inicio**. Si no ves Compartir, abre el menú de página de Safari.
 3. Si ves **Abrir como app web**, actívalo y pulsa **Añadir**.
 4. Abre el nuevo icono con conexión. En **Ajustes e instalación**, comprueba que diga **Disponible sin conexión**.
@@ -24,7 +24,7 @@ Las pruebas de lógica cubren unidades, cantidades, catálogo, copias, temporiza
 
 ## Desarrollo
 
-El sitio está en `docs/`. Sirve esa carpeta con un servidor HTTP local o usa GitHub Pages. No hay dependencias de ejecución, cuentas de la app ni servidor de datos.
+El sitio está en `docs/`. Sirve esa carpeta con un servidor HTTP local. No hay dependencias de ejecución, cuentas de la app ni servidor de datos.
 
 ```sh
 npm ci
@@ -33,4 +33,6 @@ npm test
 npm run test:navegador
 ```
 
-Después de editar el catálogo o cualquier recurso publicado, ejecuta `npm run preparar` para regenerar el identificador de la caché, prueba y publica en `main`. El service worker ofrece la nueva versión en la aplicación. La prueba de navegador ejecuta un servidor aislado, y también admite verificar un sitio publicado usando `MI_CREAMI_URL`.
+Después de editar el catálogo o cualquier recurso publicado, ejecuta `npm run preparar` para regenerar el identificador de la caché, prueba y sube los cambios a `main`. Para actualizar la URL pública, publica el contenido de `docs/` como salida estática `dist/` en el mismo proyecto de Sites. El service worker ofrece la nueva versión en la aplicación. La prueba de navegador ejecuta un servidor aislado, y también admite verificar un sitio publicado usando `MI_CREAMI_URL`.
+
+El flujo de GitHub Pages queda configurado como alternativa. GitHub Actions falló al iniciar el primer despliegue.

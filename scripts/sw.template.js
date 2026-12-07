@@ -30,5 +30,5 @@ self.addEventListener('fetch', event => {
     url.origin === root.origin && (url.pathname === root.pathname || url.pathname === new URL(index).pathname);
   if (!isAppPage && !urls.has(url.href)) return;
   event.respondWith(caches.open(cacheName).then(async cache =>
-    (await cache.match(isAppPage ? index : request)) || fetch(request)));
+    (await cache.match(isAppPage ? root.href : request)) || fetch(request)));
 });

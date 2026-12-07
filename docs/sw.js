@@ -1,8 +1,8 @@
 const root = new URL(self.registration.scope);
 const prefix = 'mi-creami:' + root.pathname + ':';
-const cacheName = prefix + '1509d758d98e3130';
+const cacheName = prefix + '6acafcad92657537';
 const files = [
-  "./index.html",
+  "./",
   "./styles.css",
   "./app.js",
   "./core.js",
@@ -43,5 +43,5 @@ self.addEventListener('fetch', event => {
     url.origin === root.origin && (url.pathname === root.pathname || url.pathname === new URL(index).pathname);
   if (!isAppPage && !urls.has(url.href)) return;
   event.respondWith(caches.open(cacheName).then(async cache =>
-    (await cache.match(isAppPage ? index : request)) || fetch(request)));
+    (await cache.match(isAppPage ? root.href : request)) || fetch(request)));
 });

@@ -15,6 +15,10 @@ async function serverForApp(t) {
   let replaceWorker = false;
   const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://127.0.0.1').pathname;
+    if (path === prefix + 'index.html') {
+      res.writeHead(308, { Location: prefix }).end();
+      return;
+    }
     const relative = path === prefix ? 'index.html' : path.slice(prefix.length);
     if (!path.startsWith(prefix) || !/^[a-z0-9/-]+\.[a-z]+$/.test(relative)) {
       res.writeHead(404).end();
