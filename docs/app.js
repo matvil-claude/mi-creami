@@ -1,15 +1,19 @@
 import { catalogDate } from './catalog.js';
-import { metricCatalog as catalog } from './ninja-metric.js';
-import { cookbook, ingredientOptions, pantryMatches } from './cookbook.js';
+import { metricCatalog } from './ninja-metric.js';
+import { cookbook as selectedRecipes, ingredientOptions, pantryMatches } from './cookbook.js';
 import {
   CATEGORIES, PROGRAMS, UNITS, MAX_FILL, FREEZE_TIME, searchMatches,
   parseQuantity, convert, scaleBatch, numberLabel, clockText, calendarFile, normalize
 } from './core.js';
 import { readData, updateData, emptyData, makeBackup, readBackup, ratingFields, MAX_BACKUP_SIZE } from './storage.js';
+import { illustrate } from './recipe-illustrations.js';
+import { selectMachineKey } from './visual-guide.js';
 import { guide, OFFICIAL_CATALOG, TERMS, APPLE_INSTALL } from './guide.js';
 
 const main = document.querySelector('#main');
 const notice = document.querySelector('#notice');
+const catalog = metricCatalog.map(illustrate);
+const cookbook = selectedRecipes.map(illustrate);
 const completeCatalog = [...cookbook, ...catalog.filter(recipe => recipe.metricOfficial)];
 const byId = new Map([...cookbook, ...catalog].map(recipe => [recipe.id, recipe]));
 const filterState = { explorar: { query: '', category: '', collection: 'complete' }, recetario: { query: '', category: '', group: 'all' } };
@@ -189,6 +193,8 @@ function ratingForm(recipe) {
 function photoFigure(recipe) {
   if (!recipe.photo) return '';
   const [file, alt, author, source, license] = recipe.photo;
+  if (recipe.generatedIllustration) return `<figure class="recipe-photo generated-serving"><img src="./assets/${file}" alt="${escape(alt)}">
+    <figcaption>Presentación ilustrativa generada para Mi CREAMi.</figcaption></figure>`;
   return `<figure class="recipe-photo"><img src="./assets/${file}" alt="${escape(alt)}">
     <figcaption>Foto ilustrativa · ${officialLink('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(source), author)}
     · ${officialLink('https://creativecommons.org/licenses/' + license + '/', 'CC ' + license.toUpperCase().replace('/', ' '))}
@@ -322,6 +328,7 @@ function detail(recipe) {
         ${official ? `<a class="button secondary" href="#editar/${recipe.id}">Crear mi ficha</a>` : ''}
       </div>
     </div>
+    ${photoFigure(recipe)}
     <section class="panel tint"><h2>Programa en tu NC701EU</h2>
       ${programs.length ? programs.map(value => `<p>${value}</p>`).join('') :
         (recipe.note ? '' : '<p>Programa pendiente de elegir.</p>')}
@@ -640,6 +647,7 @@ main.addEventListener('change', async event => {
 main.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
+  if (button.dataset.machineKey) selectMachineKey(button);
   if (button.dataset.collection) {
     filterState.explorar.collection = button.dataset.collection;
     main.querySelectorAll('[data-collection]').forEach(control =>

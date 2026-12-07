@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { cookbook, ingredientOptions, pantryMatches } from '../docs/cookbook.js';
 import { catalog } from '../docs/catalog.js';
@@ -160,4 +161,21 @@ test('las fichas de Ninja conservan el identificador original y se pueden cocina
     if (recipe.photo) await readFile(new URL('../docs/assets/' + recipe.photo[0], import.meta.url));
   }
   assert.ok(adapted.some(recipe => recipe.ingredients.some(ingredient => ingredient.stage === 'extras')));
+});
+
+test('las fichas del catálogo tienen imágenes propias, disponibles en la caché', async () => {
+  const { illustrate } = await import('../docs/recipe-illustrations.js');
+  const rawRecipes = [...catalog, ...cookbook];
+  const worker = await readFile(new URL('../docs/sw.js', import.meta.url), 'utf8');
+  const contentHashes = new Set();
+  for (const recipe of rawRecipes) {
+    const illustrated = illustrate(recipe);
+    assert.ok(illustrated.generatedIllustration, recipe.id);
+    const path = './assets/' + illustrated.photo[0];
+    assert.match(worker, new RegExp(path));
+    const file = await readFile(new URL('../docs/' + path, import.meta.url));
+    assert.deepEqual([...file.subarray(0, 3)], [255, 216, 255]);
+    contentHashes.add(createHash('sha256').update(file).digest('hex'));
+  }
+  assert.equal(contentHashes.size, rawRecipes.length);
 });

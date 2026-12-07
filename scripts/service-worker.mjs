@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 
 const root = new URL('../docs/', import.meta.url);
 const assets = (await readdir(new URL('assets/', root))).sort().map(file => './assets/' + file);
-const shell = ['./', './styles.css', './app.js', './core.js', './storage.js', './guide.js',
-  './catalog.js', './cookbook.js', './ninja-metric.js', './manifest.webmanifest', ...assets];
+const shell = ['./', './styles.css', './app.js', './core.js', './storage.js', './guide.js', './visual-guide.js',
+  './catalog.js', './cookbook.js', './ninja-metric.js', './recipe-illustrations.js', './manifest.webmanifest', ...assets];
 const template = await readFile(new URL('./sw.template.js', import.meta.url), 'utf8');
 const digest = createHash('sha256').update(template);
 for (const path of shell) {

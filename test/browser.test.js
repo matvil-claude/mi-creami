@@ -94,7 +94,7 @@ async function testPersonalFlows(t, runtime, driver) {
   await page.getByRole('link', { name: 'Helado cremoso de vainilla', exact: true }).click();
   await page.getByRole('heading', { name: 'Ingredientes y compra' }).waitFor();
   await page.getByRole('heading', { name: 'Paso a paso' }).waitFor();
-  const figure = page.getByRole('img', { name: /cucurucho/i });
+  const figure = page.getByRole('img', { name: /vainilla.*espiral/i });
   assert.equal(await figure.evaluate(img => img.decode().then(() => img.naturalWidth > 0)), true);
   await page.getByLabel('Tarrinas').selectOption('2');
   await textIncludes(page.locator('#shopping'), '650 ml');
@@ -207,6 +207,15 @@ async function testPersonalFlows(t, runtime, driver) {
   await page.getByRole('heading', { name: 'Receta editada' }).waitFor();
   await page.getByRole('link', { name: 'Guía', exact: true }).click();
   await page.getByRole('heading', { name: 'Guía de la máquina' }).waitFor();
+  assert.equal(await page.locator('[data-machine-key]').count(), 21);
+  const fruiti = page.getByRole('button', { name: 'FRUITI, Helado cremoso de fruta' });
+  await fruiti.click();
+  assert.equal(await fruiti.getAttribute('aria-pressed'), 'true');
+  await textIncludes(page.locator('#control-selected'), 'Elige SOFT SERVE primero');
+  await page.getByText('Ver la traducción de todos los mandos', { exact: true }).click();
+  assert.equal(await page.locator('.control-glossary .control-card:visible').count(), 21);
+  await page.getByRole('heading', { name: 'Limpieza paso a paso' }).waitFor();
+  assert.equal(await page.locator('.machine-drawing').count(), 7);
   await page.getByRole('link', { name: 'Despensa', exact: true }).click();
   await page.getByRole('link', { name: 'Sorbete de mango de un ingrediente' }).click();
   await page.getByRole('heading', { name: 'Paso a paso' }).waitFor();
