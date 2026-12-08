@@ -1,16 +1,18 @@
 # Imágenes de Mi CREAMi
 
-Las 101 imágenes en `docs/assets/rec*-serving.jpg` son presentaciones culinarias generadas con la herramienta integrada ImageGen. Se muestran con una nota de procedencia en cada ficha. La composición puede incluir atrezo o adornos. Las cantidades e ingredientes de la lista son los de la ficha. Los esquemas de mando, montaje, dispensado y limpieza son originales de la app y se basan en el manual español de la NC701EU.
+Las 107 imágenes en `docs/assets/rec*-serving.jpg` son presentaciones culinarias generadas con la herramienta integrada ImageGen. Se muestran con una nota de procedencia en cada ficha. La composición puede incluir atrezo o adornos. Las cantidades e ingredientes de la lista son los de la ficha. Los esquemas de mando, montaje, dispensado y limpieza son originales de la app y se basan en el manual español de la NC701EU.
 
 ## Instrucciones de generación
 
-Se crearon siete láminas editoriales con celdas iguales y se recortó cada imagen individualmente. Se pidió fotografía culinaria realista con luz suave, un postre centrado y espacio de seguridad para recortar. Se definió una receta por celda, de izquierda a derecha y de arriba abajo. Se solicitaron variaciones de recipiente, ángulo, superficie, fondo y atrezo. Para **Soft Serve**, las instrucciones exigían una espiral continua con relieve, servida en vaso o cucurucho. Para **Scoop**, bolas redondas en cuenco. Sin textos, líneas de separación, logotipos o marcas.
+Se crearon ocho láminas editoriales con celdas iguales y se recortó cada imagen individualmente. Se pidió fotografía culinaria realista con luz suave, un postre centrado y espacio de seguridad para recortar. Se definió una receta por celda, de izquierda a derecha y de arriba abajo. Se solicitaron variaciones de recipiente, ángulo, superficie, fondo y atrezo. Para **Soft Serve**, las instrucciones exigían una espiral continua con relieve, servida en vaso o cucurucho. Para **Scoop**, bolas redondas en cuenco. Sin textos, líneas de separación, logotipos o marcas.
 
 ### Láminas de fichas completas
 
 - A. Vainilla con pudin, gelato de miel, vainilla clásica, chocolate intenso. Melocotón y mango, yogur natural, chocolate proteico, sorbete de mango. Yogur de melocotón y miel, batido de chocolate, galletas con crema, vainilla con pudin de Ninja. Vainilla con pepitas, bola de chocolate, chocolate con brownie, bola de fresa.
 - B. Chocolate con pudin, menta con pepitas, gelato de vainilla, batido de chocolate de Ninja. Yogur helado, fresa fresca en espiral, coco con vainilla, sorbete de piña. Sorbete de arándanos y limón, cacahuete, café, mango cremoso. Piña cremosa, naranja en bolas, arándanos cremosos, fresa tipo Fruiti.
 - C. Yogur con crema de galletas, melocotón Fruiti, coco con vainilla Swirl en bolas, melocotón con nata. Fresa vegana, sorbete de arándanos y granada, sorbete de uva, mandarina Fruiti. Chocolate y frambuesa, pitahaya, cóctel de frutas, limón. Manzana, fresa y açaí, arándanos de tarta, piña con zanahoria y coco.
+
+- H. Matcha soft de soja en cucurucho sobre fondo rosa, yogur de fresa y plátano sobre mantel de cuadros, sorbete de sandía con lima sobre lino verde, plátano proteico con cacahuete sobre azul, yogur de cereza y vainilla sobre ocre, cacao y queso cottage en una copa azul sobre piedra.
 
 ### Láminas de referencias oficiales
 

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { cookbook, ingredientOptions, pantryMatches } from '../docs/cookbook.js';
+import { estimateBaseVolume, fitPot, RECIPE_FILL_TARGET } from '../docs/portions.js';
+import { illustrate } from '../docs/recipe-illustrations.js';
 import { catalog } from '../docs/catalog.js';
 import { CATEGORIES, PROGRAMS, UNITS, parseQuantity, convert, scaleBatch, searchMatches,
   clockText, calendarFile, FREEZE_TIME } from '../docs/core.js';
@@ -130,7 +132,7 @@ test('las fichas completas traen compras métricas, programa y preparación', ()
     assert.ok(Object.hasOwn(PROGRAMS, recipe.program));
     assert.ok(recipe.steps.length >= 3);
     assert.ok(recipe.ingredients.every(item => ['g', 'ml', 'piece'].includes(item.unit) && item.amount > 0));
-    assert.ok(recipe.photo);
+    assert.ok(illustrate(recipe).photo);
   }
   const vanilla = cookbook.find(recipe => recipe.id === 'rec900001');
   assert.equal(vanilla.ingredients.find(item => item.name === 'Leche entera').amount, 325);
@@ -164,7 +166,6 @@ test('las fichas de Ninja conservan el identificador original y se pueden cocina
 });
 
 test('las fichas del catálogo tienen imágenes propias, disponibles en la caché', async () => {
-  const { illustrate } = await import('../docs/recipe-illustrations.js');
   const rawRecipes = [...catalog, ...cookbook];
   const worker = await readFile(new URL('../docs/sw.js', import.meta.url), 'utf8');
   const contentHashes = new Set();
@@ -178,4 +179,27 @@ test('las fichas del catálogo tienen imágenes propias, disponibles en la cach�
     contentHashes.add(createHash('sha256').update(file).digest('hex'));
   }
   assert.equal(contentHashes.size, rawRecipes.length);
+});
+
+test('el recetario ajusta todas las bases a una tarrina y mantiene las proporciones', async () => {
+  const { metricCatalog } = await import('../docs/ninja-metric.js');
+  const recipes = [...cookbook, ...metricCatalog.filter(recipe => recipe.metricOfficial)];
+  for (const recipe of recipes) {
+    const original = estimateBaseVolume(recipe.ingredients);
+    const fitted = fitPot(recipe);
+    assert.ok(fitted.estimatedPotVolume > 0 && fitted.estimatedPotVolume <= RECIPE_FILL_TARGET, recipe.id);
+    assert.equal(fitted.adjustedForPot ?? false, original > RECIPE_FILL_TARGET, recipe.id);
+    const ratio = Math.min(1, RECIPE_FILL_TARGET / original);
+    fitted.ingredients.forEach((item, index) => {
+      const expected = recipe.ingredients[index].amount * ratio;
+      assert.ok(item.amount > 0 && item.amount <= expected && expected - item.amount < 1, recipe.id);
+    });
+  }
+
+  const strawberry = fitPot(recipes.find(recipe => recipe.id === 'rec3453'));
+  assert.equal(strawberry.ingredients.find(item => item.name === 'Fresas frescas limpias').amount, 165);
+  assert.equal(strawberry.estimatedPotVolume, 459);
+  const banana = recipes.find(recipe => recipe.id === 'rec900014');
+  assert.equal(estimateBaseVolume(banana.ingredients), 347.5);
+  assert.deepEqual(pantryMatches([banana], ['leche semidesnatada', 'caseina en polvo', 'platano maduro pelado'])[0].missing, []);
 });

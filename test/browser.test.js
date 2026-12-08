@@ -97,7 +97,8 @@ async function testPersonalFlows(t, runtime, driver) {
   const figure = page.getByRole('img', { name: /vainilla.*espiral/i });
   assert.equal(await figure.evaluate(img => img.decode().then(() => img.naturalWidth > 0)), true);
   await page.getByLabel('Tarrinas').selectOption('2');
-  await textIncludes(page.locator('#shopping'), '650 ml');
+  await textIncludes(page.locator('#shopping'), '548 ml');
+  await page.getByText('Base estimada por tarrina de 480 ml: ≈ 458 ml.', { exact: false }).waitFor();
   await page.getByRole('link', { name: 'Despensa', exact: true }).click();
   await page.getByLabel('Buscar ingrediente').fill('puré de mango');
   await page.getByRole('button', { name: 'Puré de mango en conserva', exact: true }).click();
@@ -128,7 +129,7 @@ async function testPersonalFlows(t, runtime, driver) {
   await page.getByRole('button', { name: 'Guardar valoración' }).click();
   await page.getByText('Valoración guardada.').waitFor();
   await page.getByRole('heading', { name: 'Paso a paso' }).waitFor();
-  await textIncludes(page.locator('#shopping'), '296 g');
+  await textIncludes(page.locator('#shopping'), '291 g');
   await page.getByRole('link', { name: 'Guardar mi versión' }).click();
   await page.locator('#editor').waitFor();
   while (await page.getByRole('button', { name: 'Quitar ingrediente' }).count() > 1) {
@@ -220,6 +221,15 @@ async function testPersonalFlows(t, runtime, driver) {
   await page.getByRole('link', { name: 'Sorbete de mango de un ingrediente' }).click();
   await page.getByRole('heading', { name: 'Paso a paso' }).waitFor();
   await page.locator('.recipe-photo img').evaluate(img => img.decode());
+  await page.getByRole('link', { name: 'Explorar', exact: true }).click();
+  await page.getByRole('button', { name: 'Recetas completas' }).click();
+  await page.getByLabel('Buscar', { exact: true }).fill('matcha');
+  await page.getByRole('link', { name: 'Soft proteico de matcha y soja' }).click();
+  await page.getByText('SOFT SERVE · CREAMiFIT', { exact: true }).waitFor();
+  await page.getByRole('img', { name: /matcha.*espiral/i }).evaluate(img => img.decode());
+  await textIncludes(page.locator('#shopping'), '362 ml');
+  await page.getByLabel('Tarrinas').selectOption('2');
+  await textIncludes(page.locator('#shopping'), '724 ml');
   await page.getByRole('link', { name: 'Congelar', exact: true }).click();
   await page.getByRole('heading', { name: 'Receta editada' }).waitFor();
   await page.close();

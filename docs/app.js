@@ -6,14 +6,15 @@ import {
   parseQuantity, convert, scaleBatch, numberLabel, clockText, calendarFile, normalize
 } from './core.js';
 import { readData, updateData, emptyData, makeBackup, readBackup, ratingFields, MAX_BACKUP_SIZE } from './storage.js';
+import { fitPot } from './portions.js';
 import { illustrate } from './recipe-illustrations.js';
 import { selectMachineKey } from './visual-guide.js';
 import { guide, OFFICIAL_CATALOG, TERMS, APPLE_INSTALL } from './guide.js';
 
 const main = document.querySelector('#main');
 const notice = document.querySelector('#notice');
-const catalog = metricCatalog.map(illustrate);
-const cookbook = selectedRecipes.map(illustrate);
+const catalog = metricCatalog.map(recipe => illustrate(recipe.metricOfficial ? fitPot(recipe) : recipe));
+const cookbook = selectedRecipes.map(recipe => illustrate(fitPot(recipe)));
 const completeCatalog = [...cookbook, ...catalog.filter(recipe => recipe.metricOfficial)];
 const byId = new Map([...cookbook, ...catalog].map(recipe => [recipe.id, recipe]));
 const filterState = { explorar: { query: '', category: '', collection: 'complete' }, recetario: { query: '', category: '', group: 'all' } };
@@ -213,7 +214,9 @@ function completeDetail(recipe) {
       <label>Tarrinas<select id="cook-count" aria-label="Tarrinas"><option value="1">1 tarrina</option><option value="2">2 tarrinas</option></select></label>
     </div>
     <div id="shopping"></div>
-    <p class="muted subtle">Con dos tarrinas, prepara el total y reparte la mezcla a partes iguales. Respeta la marca MAX FILL de cada tarrina.</p>
+    <p class="muted subtle">Base estimada por tarrina de 480 ml: <strong>≈ ${recipe.estimatedPotVolume} ml</strong>.
+      ${recipe.adjustedForPot ? 'Proporciones ajustadas para dejar margen.' : ''}</p>
+    <p class="muted subtle">Para dos tarrinas, prepara el doble y reparte a partes iguales. Deja que baje la espuma y comprueba la marca MAX FILL de cada tarrina antes de congelar o procesar.</p>
     ${recipe.note ? `<p class="muted subtle">${escape(recipe.note)}</p>` : ''}</section>
     <section class="panel"><h2>Paso a paso</h2><ol class="cook-steps">${recipe.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>
     ${recipe.freezeRequired ? `<button class="button secondary" data-freeze="${recipe.id}">Iniciar congelación de 24 h</button>` : ''}</section>
@@ -227,7 +230,7 @@ function renderShopping(recipe) {
   if (!box || !recipe) return;
   const scale = Number(document.querySelector('#cook-count').value);
   box.innerHTML = `<ul class="shopping-list">${recipe.ingredients.map(item => `<li>
-    <label><input type="checkbox"><span>${escape(item.name)}${item.stage === 'extras' ? ' · Extras' : ''}</span><strong>${item.estimated ? '≈ ' : ''}${fmt(item.amount * scale)} ${UNITS[item.unit][0]}</strong></label>
+    <label><input type="checkbox"><span>${escape(item.name)}${item.stage === 'base' ? '' : ' · ' + stageNames[item.stage]}${item.optional ? ' · Opcional' : ''}</span><strong>${item.estimated ? '≈ ' : ''}${fmt(item.amount * scale)} ${UNITS[item.unit][0]}</strong></label>
     </li>`).join('')}</ul>`;
 }
 
