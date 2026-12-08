@@ -80,7 +80,7 @@ export function normalize(value) {
 export function searchMatches(recipe, query) {
   const words = normalize(query).split(' ').filter(Boolean);
   const ingredients = recipe.ingredients.map(item => typeof item === 'string' ? item : item.name);
-  const text = normalize([recipe.name, CATEGORIES[recipe.category], ...ingredients,
+  const text = normalize([recipe.name, CATEGORIES[recipe.category], ...ingredients, ...(recipe.keywords || []),
     ...(PROGRAMS[recipe.program] || [])].join(' '));
   return words.every(word => text.includes(word));
 }
