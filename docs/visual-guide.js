@@ -26,7 +26,7 @@ const controlById = new Map(controls.map(control => [control[0], control]));
 const controlButton = (id) => {
   const [, panelLabel, spanish] = controlById.get(id);
   return `<button type="button" class="machine-key" data-machine-key="${id}" aria-pressed="${id === 'soft'}"
-    aria-label="${id === 'display' ? '5 ' : ''}${panelLabel}, ${spanish}">${id === 'display' ? '<strong>5</strong>' : ''}<span>${panelLabel}</span></button>`;
+    ${id === 'display' ? '' : `aria-label="${panelLabel}, ${spanish}"`}>${id === 'display' ? '<strong>5</strong> ' : ''}<span>${panelLabel}</span></button>`;
 };
 function controlCard([id, panelLabel, spanish, description]) {
   return `<article class="control-card" data-control-card="${id}">
