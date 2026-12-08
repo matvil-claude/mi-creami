@@ -1,6 +1,6 @@
 const root = new URL(self.registration.scope);
 const prefix = 'mi-creami:' + root.pathname + ':';
-const cacheName = prefix + 'de65804d275ba85e';
+const cacheName = prefix + 'a03bf228e0ce0635';
 const files = [
   "./",
   "./styles.css",
@@ -138,6 +138,7 @@ const files = [
   "./assets/rec900022-serving.jpg",
   "./assets/rec900023-serving.jpg",
   "./assets/rec900024-serving.jpg",
+  "./assets/rec900025-serving.jpg",
   "./assets/shake.jpg",
   "./assets/strawberry.jpg",
   "./assets/vanilla.jpg",

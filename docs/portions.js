@@ -13,7 +13,7 @@ const volumePerGram = new Map([
     'Melocotón en conserva, peso neto de fruta y líquido', 'Piña troceada en conserva, peso neto de fruta y líquido',
     'Mango en conserva escurrido', 'Melocotón en conserva escurrido', 'Queso crema', 'Queso cottage natural']],
   [1.05, ['Crema Lotus Biscoff para untar', 'Crema de cacahuete lisa', 'Crema de almendras lisa', 'Yema de huevo']],
-  [1.25, ['Azúcar blanco fino', 'Azúcar moreno']],
+  [1.25, ['Azúcar blanco fino', 'Azúcar moreno', 'Turrón blando de Jijona']],
   [2.2, ['Azúcar glas', 'Maicena']],
   [1.35, ['Pistachos tostados sin sal y sin cáscara']],
   [0.85, ['Dulce de leche']],

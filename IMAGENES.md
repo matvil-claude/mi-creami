@@ -1,6 +1,6 @@
 # Imágenes de Mi CREAMi
 
-Las 115 imágenes en `docs/assets/rec*-serving.jpg` son presentaciones culinarias generadas con la herramienta integrada ImageGen. Se muestran con una nota de procedencia en cada ficha. La composición puede incluir atrezo o adornos. Las cantidades e ingredientes de la lista son los de la ficha. Los esquemas de mando, montaje, dispensado y limpieza son originales de la app y se basan en el manual español de la NC701EU.
+Las 116 imágenes en `docs/assets/rec*-serving.jpg` son presentaciones culinarias generadas con la herramienta integrada ImageGen. Se muestran con una nota de procedencia en cada ficha. La composición puede incluir atrezo o adornos. Las cantidades e ingredientes de la lista son los de la ficha. Los esquemas de mando, montaje, dispensado y limpieza son originales de la app y se basan en el manual español de la NC701EU.
 
 ## Instrucciones de generación
 
@@ -15,6 +15,8 @@ Se crearon nueve láminas editoriales con celdas iguales y se recortó cada imag
 - H. Matcha soft de soja en cucurucho sobre fondo rosa, yogur de fresa y plátano sobre mantel de cuadros, sorbete de sandía con lima sobre lino verde, plátano proteico con cacahuete sobre azul, yogur de cereza y vainilla sobre ocre, cacao y queso cottage en una copa azul sobre piedra.
 
 - I. Nata, miel y nueces en cuenco verde, Lotus sobre azul claro, Oreo en copa sobre lavanda, pistacho tostado sobre terracota, pecanas en plato oscuro, tiramisú con café, dulce de leche en cuenco menta y stracciatella en taza amarilla.
+
+Imagen individual. Helado de turrón de Jijona en bolas beige, con trozos de turrón blando y fondo navideño verde.
 
 ### Láminas de referencias oficiales
 

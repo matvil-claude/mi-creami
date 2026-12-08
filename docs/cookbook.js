@@ -37,6 +37,14 @@ function recipe(id, name, category, program, image, ingredients, prep, options =
 }
 
 export const cookbook = [
+  recipe(900025, 'Helado de turrón blando de Jijona', 'gelato', 's-gelato', null,
+    [['Turrón blando de Jijona', 125, 'g'], whippingCream(125), milk(170), ['Azúcar invertido', 2, 'ml']],
+    ['Trocea el turrón y ponlo con la leche, la nata y el azúcar invertido en el vaso de la batidora.',
+      'Tritura hasta que no queden trozos grandes. Deja reposar la mezcla unos minutos si se ha formado espuma.'],
+    { url: 'https://cookpad.com/es/recetas/26517518', sourceLabel: 'Amparo Rovira · Cookpad',
+      keywords: ['Navidad', 'Xixona', 'turrón de almendra'],
+      note: 'Usa nata para montar con 35 % de materia grasa. La fuente describe el azúcar invertido de dos maneras. Se usa la cifra de 2 ml que figura entre paréntesis.',
+      after: ['Si el helado queda desmenuzado tras GELATO, pulsa RE-SPIN una vez.'] }),
   recipe(900017, 'Helado de nata, miel y nueces', 'scoop', 's-ice', null,
     [milk(250), ['Nata líquida para cocinar', 250, 'ml'], ['Miel', 100, 'ml'],
       ['Extracto de vainilla', 2.5, 'ml', true, 'base', true], ['Nueces peladas', 50, 'g', false, 'extras']],

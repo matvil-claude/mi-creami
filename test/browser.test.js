@@ -243,6 +243,15 @@ async function testPersonalFlows(t, runtime, driver) {
   await page.getByRole('link', { name: 'Helado de galletas Oreo con nata' }).click();
   await page.getByRole('img', { name: 'Helado de galletas Oreo con nata' }).evaluate(img => img.decode());
   await textIncludes(page.locator('#shopping'), 'Galletas Oreo Original · Extras');
+  await page.getByRole('link', { name: 'Explorar', exact: true }).click();
+  await page.getByLabel('Buscar', { exact: true }).fill('turron de jijona');
+  await page.getByRole('link', { name: 'Helado de turrón blando de Jijona' }).click();
+  await page.getByRole('img', { name: 'Helado de turrón blando de Jijona' }).evaluate(img => img.decode());
+  await page.getByText('SCOOP · GELATO', { exact: true }).waitFor();
+  await textIncludes(page.locator('#shopping'), '125 g');
+  await page.getByLabel('Tarrinas').selectOption('2');
+  await textIncludes(page.locator('#shopping'), '250 g');
+  await textIncludes(page.locator('#shopping'), '340 ml');
   await page.getByRole('link', { name: 'Congelar', exact: true }).click();
   await page.getByRole('heading', { name: 'Receta editada' }).waitFor();
   await page.close();
